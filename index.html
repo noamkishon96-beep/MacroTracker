@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacroTrack — Daily Nutrition Tracker</title>
+  <meta name="description" content="Track your daily macros — calories, protein, fat, and carbs — with meal logging, targets, and history." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== MAIN APP ===== -->
+  <div id="screen-app">
+
+    <!-- Sidebar Nav -->
+    <nav id="sidebar">
+      <div class="sidebar-header">
+        <span class="nav-logo">⚡</span>
+        <span class="nav-brand">MacroTrack</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" class="nav-link active" data-page="dashboard" id="nav-dashboard">
+          <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+        </a></li>
+        <li><a href="#" class="nav-link" data-page="log" id="nav-log">
+          <span class="nav-icon">➕</span><span class="nav-label">Log Meal</span>
+        </a></li>
+        <li><a href="#" class="nav-link" data-page="history" id="nav-history">
+          <span class="nav-icon">📅</span><span class="nav-label">History</span>
+        </a></li>
+        <li><a href="#" class="nav-link" data-page="targets" id="nav-targets">
+          <span class="nav-icon">🎯</span><span class="nav-label">Targets</span>
+        </a></li>
+        <li><a href="#" class="nav-link" data-page="settings" id="nav-settings">
+          <span class="nav-icon">⚙️</span><span class="nav-label">API Setup</span>
+        </a></li>
+      </ul>
+    </nav>
+
+    <!-- Mobile topbar -->
+    <header id="mobile-header">
+      <button id="btn-menu" class="btn-icon">☰</button>
+      <span class="nav-brand">⚡ MacroTrack</span>
+    </header>
+
+    <!-- Content area -->
+    <main id="content">
+
+      <!-- ── DASHBOARD PAGE ── -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div>
+            <h2 id="dash-greeting">Good morning!</h2>
+            <p class="page-sub" id="dash-date">Sunday, 1 May 2026</p>
+          </div>
+          <button class="btn btn-secondary" id="btn-go-log">+ Log Meal</button>
+        </div>
+
+        <!-- Calorie ring hero -->
+        <div class="card hero-card glass">
+          <div class="hero-ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle class="ring-bg" cx="100" cy="100" r="80"/>
+              <circle class="ring-fill" id="ring-cal" cx="100" cy="100" r="80"
+                stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-val" id="ring-cal-val">0</span>
+              <span class="ring-unit">kcal</span>
+              <span class="ring-sub" id="ring-cal-sub">of 2000 goal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Macro bars -->
+        <div class="macros-grid">
+          <div class="macro-card glass" id="macro-card-protein">
+            <div class="macro-header">
+              <span class="macro-dot protein"></span>
+              <span class="macro-name">Protein</span>
+              <span class="macro-vals"><span id="val-protein">0</span>/<span id="goal-protein">150</span>g</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill protein" id="bar-protein"></div></div>
+          </div>
+          <div class="macro-card glass" id="macro-card-carbs">
+            <div class="macro-header">
+              <span class="macro-dot carbs"></span>
+              <span class="macro-name">Carbs</span>
+              <span class="macro-vals"><span id="val-carbs">0</span>/<span id="goal-carbs">200</span>g</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill carbs" id="bar-carbs"></div></div>
+          </div>
+          <div class="macro-card glass" id="macro-card-fat">
+            <div class="macro-header">
+              <span class="macro-dot fat"></span>
+              <span class="macro-name">Fat</span>
+              <span class="macro-vals"><span id="val-fat">0</span>/<span id="goal-fat">65</span>g</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fat" id="bar-fat"></div></div>
+          </div>
+          <div class="macro-card glass" id="macro-card-fiber">
+            <div class="macro-header">
+              <span class="macro-dot fiber"></span>
+              <span class="macro-name">Fiber</span>
+              <span class="macro-vals"><span id="val-fiber">0</span>/<span id="goal-fiber">30</span>g</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill fiber" id="bar-fiber"></div></div>
+          </div>
+        </div>
+
+        <!-- Today's meals list -->
+        <div class="card glass meals-today-card">
+          <div class="card-header">
+            <h3>Today's Meals</h3>
+            <span class="meal-count" id="meal-count">0 meals</span>
+          </div>
+          <ul id="meals-list" class="meals-list">
+            <li class="empty-state" id="meals-empty">
+              <span>🍽️</span>
+              <p>No meals logged yet. Hit "Log Meal" to get started!</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ── LOG MEAL PAGE ── -->
+      <section id="page-log" class="page">
+        <div class="page-header">
+          <div>
+            <h2>Log a Meal</h2>
+            <p class="page-sub">Search the USDA FoodData Central database by food name</p>
+          </div>
+        </div>
+
+        <!-- API key missing warning -->
+        <div id="log-api-warn" class="api-warn" style="display:none">
+          ⚠️ Nutritionix API keys not set. <a href="#" id="log-goto-settings">Go to API Setup →</a>
+        </div>
+
+        <div class="card glass log-card">
+          <!-- Meal name -->
+          <div class="form-group">
+            <label for="meal-name">Meal / Dish Name</label>
+            <input type="text" id="meal-name" placeholder="e.g. Breakfast, Chicken Salad…" />
+          </div>
+
+          <!-- OR: search autocomplete -->
+          <div class="form-group search-wrap">
+            <label for="food-search">Search Food</label>
+            <input type="text" id="food-search" placeholder="Type a food (e.g. chicken breast, banana…)" autocomplete="off" />
+            <ul id="food-suggestions" class="suggestions"></ul>
+          </div>
+
+          <div class="inline-row">
+            <div class="form-group" style="flex:1">
+              <label for="food-qty">Quantity (grams)</label>
+              <input type="number" id="food-qty" value="100" min="1" max="5000" />
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:0.1rem">
+              <button id="btn-add-food" class="btn btn-secondary">Add Food</button>
+            </div>
+          </div>
+
+          <!-- Added items preview -->
+          <div id="items-preview" class="items-preview" style="display:none">
+            <h4>Items in this meal</h4>
+            <ul id="items-list" class="items-list"></ul>
+            <div class="meal-totals" id="meal-totals"></div>
+          </div>
+
+          <!-- Separator -->
+          <div class="divider"><span>or enter macros manually</span></div>
+
+          <!-- Custom macros -->
+          <div class="custom-macros-grid">
+            <div class="form-group">
+              <label for="c-calories">Calories (kcal)</label>
+              <input type="number" id="c-calories" placeholder="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="c-protein">Protein (g)</label>
+              <input type="number" id="c-protein" placeholder="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="c-carbs">Carbs (g)</label>
+              <input type="number" id="c-carbs" placeholder="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="c-fat">Fat (g)</label>
+              <input type="number" id="c-fat" placeholder="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="c-fiber">Fiber (g)</label>
+              <input type="number" id="c-fiber" placeholder="0" min="0" />
+            </div>
+          </div>
+
+          <div id="nl-loading" class="nl-loading" style="display:none">⏳ Looking up in USDA database…</div>
+          <button id="btn-save-meal" class="btn btn-primary btn-full">💾 Save Meal</button>
+        </div>
+      </section>
+
+      <!-- ── HISTORY PAGE ── -->
+      <section id="page-history" class="page">
+        <div class="page-header">
+          <div>
+            <h2>History</h2>
+            <p class="page-sub">Last 7 days detailed · Last 30 days summary</p>
+          </div>
+        </div>
+
+        <div class="history-tabs">
+          <button class="htab active" data-htab="week">This Week</button>
+          <button class="htab" data-htab="month">Monthly Overview</button>
+        </div>
+
+        <!-- Week view -->
+        <div id="htab-week" class="htab-content active">
+          <div id="week-list" class="week-list"></div>
+        </div>
+
+        <!-- Month view -->
+        <div id="htab-month" class="htab-content">
+          <div id="month-chart" class="month-chart"></div>
+        </div>
+      </section>
+
+      <!-- ── TARGETS PAGE ── -->
+      <section id="page-targets" class="page">
+        <div class="page-header">
+          <div>
+            <h2>Daily Targets</h2>
+            <p class="page-sub">Set your macro goals for the day</p>
+          </div>
+        </div>
+
+        <div class="card glass targets-card">
+          <div class="targets-grid">
+            <div class="form-group">
+              <label for="t-calories">🔥 Calories (kcal)</label>
+              <input type="number" id="t-calories" placeholder="2000" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="t-protein">🥩 Protein (g)</label>
+              <input type="number" id="t-protein" placeholder="150" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="t-carbs">🌾 Carbs (g)</label>
+              <input type="number" id="t-carbs" placeholder="200" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="t-fat">🫒 Fat (g)</label>
+              <input type="number" id="t-fat" placeholder="65" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="t-fiber">🥦 Fiber (g)</label>
+              <input type="number" id="t-fiber" placeholder="30" min="0" />
+            </div>
+          </div>
+          <button id="btn-save-targets" class="btn btn-primary btn-full">🎯 Save Targets</button>
+          <div id="targets-saved-msg" class="success-msg" style="display:none">✅ Targets saved!</div>
+        </div>
+
+        <!-- Targets preview -->
+        <div class="card glass" style="margin-top:1.5rem;">
+          <h3 style="margin-bottom:1rem;">Current Targets</h3>
+          <div id="targets-preview" class="targets-preview"></div>
+        </div>
+      </section>
+
+      <!-- ── SETTINGS PAGE ── -->
+      <section id="page-settings" class="page">
+        <div class="page-header">
+          <div>
+            <h2>API Setup</h2>
+            <p class="page-sub">Connect your Nutritionix account for food lookup</p>
+          </div>
+        </div>
+
+        <div class="card glass targets-card">
+          <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:1.25rem">
+            Get your free API key at
+            <a href="https://fdc.nal.usda.gov/api-guide.html" target="_blank" style="color:var(--accent2)">fdc.nal.usda.gov</a>.
+            Your key is stored only in your browser.
+          </p>
+          <div class="form-group">
+            <label for="api-app-key">USDA FoodData Central API Key</label>
+            <input type="password" id="api-app-key" placeholder="Paste your API key here" autocomplete="off" />
+          </div>
+          <button id="btn-save-api" class="btn btn-primary btn-full">🔑 Save Credentials</button>
+          <div id="api-saved-msg" class="success-msg" style="display:none">✅ Credentials saved!</div>
+        </div>
+
+        <div class="card glass" style="margin-top:1.5rem;">
+          <h3 style="margin-bottom:0.5rem;">Status</h3>
+          <div id="api-status" style="font-size:0.875rem;color:var(--text-muted)">Not configured</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
